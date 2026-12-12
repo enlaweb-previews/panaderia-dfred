@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>D'fred · Panel interno</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14110F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D'fred Caja">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="estilos.css?v=202612121330">
+</head>
+<body>
+<div class="marco">
+<section id="pin" class="pin">
+  <img class="pin-logo" src="img/logo.jpg" alt="Panadería &amp; Pastelería D'fred">
+  <h1>Panel interno</h1>
+  <p>Pedidos, inventario, gastos y cuadre de caja</p>
+  <div class="puntos" id="puntos"><i></i><i></i><i></i><i></i></div>
+  <div class="pin-error" id="pin-error" role="alert"></div>
+  <div class="teclado" id="teclado"></div>
+  <div class="pista">PIN de la demo: <b>0000</b></div>
+  <div class="demo-nota">Demo – cifras de ejemplo</div>
+</section>
+
+<main id="app" class="oculto">
+  <header class="top">
+    <img src="img/logo.jpg" alt="">
+    <div class="t"><b id="top-titulo">Pedido</b><small id="top-fecha"></small></div>
+    <span class="chip-demo">DEMO</span>
+    <button class="salir" id="salir" type="button">Salir</button>
+  </header>
+  <div class="barra-turno">
+    <span>Turno</span>
+    <div class="seg" id="seg-turno"><button type="button" data-turno="Mañana">☀️ Mañana</button><button type="button" data-turno="Tarde">🌙 Tarde</button></div>
+    <span class="pendientes oculto" id="pendientes"></span>
+  </div>
+  <div id="vista" class="vista"></div>
+</main>
+
+<nav class="tabs oculto" id="tabs">
+  <button type="button" data-tab="pedido" class="on"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"/><path d="M4 8h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/></svg>Pedido</button>
+  <button type="button" data-tab="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Inventario</button>
+  <button type="button" data-tab="gastos"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Gastos</button>
+  <button type="button" data-tab="caja"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Caja</button>
+</nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js?v=202612121330"></script>
+<script src="app.js?v=202612121330"></script>
+</body>
+</html>

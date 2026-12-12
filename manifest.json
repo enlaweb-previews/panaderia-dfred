@@ -1,0 +1,30 @@
+{
+  "name": "D'fred · Panel interno (Demo)",
+  "short_name": "D'fred Caja",
+  "description": "Pedidos internos, inventario, gastos y cuadre de caja – Panadería & Pastelería D'fred (demo ZASCA)",
+  "lang": "es-CO",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110F",
+  "theme_color": "#14110F",
+  "icons": [
+    {
+      "src": "img/ic/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/ic/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "img/ic/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
