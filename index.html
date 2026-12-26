@@ -3,55 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>D'fred · Panel interno</title>
-<meta name="robots" content="noindex,nofollow">
+<title>Panadería &amp; Pastelería D&#x27;fred · Catálogo</title>
+<meta name="description" content="Panadería y pastelería en Yopal: tinto, café con leche, buñuelos, pandebonos, empanadas, pasteles y tortas. Arma tu pedido y envíalo por WhatsApp.">
 <meta name="theme-color" content="#14110F">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="D'fred Caja">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="estilos.css?v=202612121330">
+<link rel="canonical" href="https://enlaweb-previews.github.io/panaderia-dfred/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Panadería &amp; Pastelería D'fred">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Panadería &amp; Pastelería D&#x27;fred · Catálogo">
+<meta property="og:description" content="Panadería y pastelería en Yopal: tinto, café con leche, buñuelos, pandebonos, empanadas, pasteles y tortas. Arma tu pedido y envíalo por WhatsApp.">
+<meta property="og:url" content="https://enlaweb-previews.github.io/panaderia-dfred/">
+<meta property="og:image" content="https://enlaweb-previews.github.io/panaderia-dfred/img/og/home.jpg">
+<meta property="og:image:secure_url" content="https://enlaweb-previews.github.io/panaderia-dfred/img/og/home.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Panadería &amp; Pastelería D&#x27;fred · Catálogo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Panadería &amp; Pastelería D&#x27;fred · Catálogo">
+<meta name="twitter:description" content="Panadería y pastelería en Yopal: tinto, café con leche, buñuelos, pandebonos, empanadas, pasteles y tortas. Arma tu pedido y envíalo por WhatsApp.">
+<meta name="twitter:image" content="https://enlaweb-previews.github.io/panaderia-dfred/img/og/home.jpg">
+<link rel="icon" href="./img/favicon.png">
+<link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./catalogo.css?v=202612261700">
 </head>
 <body>
-<div class="marco">
-<section id="pin" class="pin">
-  <img class="pin-logo" src="img/logo.jpg" alt="Panadería &amp; Pastelería D'fred">
-  <h1>Panel interno</h1>
-  <p>Pedidos, inventario, gastos y cuadre de caja</p>
-  <div class="puntos" id="puntos"><i></i><i></i><i></i><i></i></div>
-  <div class="pin-error" id="pin-error" role="alert"></div>
-  <div class="teclado" id="teclado"></div>
-  <div class="pista">PIN de la demo: <b>0000</b></div>
-  <div class="demo-nota">Demo – cifras de ejemplo</div>
-</section>
-
-<main id="app" class="oculto">
-  <header class="top">
-    <img src="img/logo.jpg" alt="">
-    <div class="t"><b id="top-titulo">Pedido</b><small id="top-fecha"></small></div>
-    <span class="chip-demo">DEMO</span>
-    <button class="salir" id="salir" type="button">Salir</button>
-  </header>
-  <div class="barra-turno">
-    <span>Turno</span>
-    <div class="seg" id="seg-turno"><button type="button" data-turno="Mañana">☀️ Mañana</button><button type="button" data-turno="Tarde">🌙 Tarde</button></div>
-    <span class="pendientes oculto" id="pendientes"></span>
-  </div>
-  <div id="vista" class="vista"></div>
-</main>
-
-<nav class="tabs oculto" id="tabs">
-  <button type="button" data-tab="pedido" class="on"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"/><path d="M4 8h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/></svg>Pedido</button>
-  <button type="button" data-tab="inventario"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Inventario</button>
-  <button type="button" data-tab="gastos"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Gastos</button>
-  <button type="button" data-tab="caja"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Caja</button>
-</nav>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<script src="config.js?v=202612121330"></script>
-<script src="app.js?v=202612121330"></script>
+<div class="cinta">Catálogo de demostración · algunos productos y precios son de ejemplo</div><header class="cab"><div class="cab-fila"><img src="img/logo.jpg" alt="Panadería &amp; Pastelería D'fred"><div><h1>Panadería &amp; Pastelería D'fred</h1><p>«El Sabor Hecho Tradición» · Yopal, Casanare</p></div></div><div class="chips-info"><span class="chip-info">Panadería</span><span class="chip-info">Pastelería</span><span class="chip-info">Cafetería</span></div></header><nav class="filtros" id="filtros" aria-label="Categorías"><button type="button" class="filtro on" data-cat="Todos">Todos</button><button type="button" class="filtro" data-cat="Cafetería">Cafetería</button><button type="button" class="filtro" data-cat="Panadería">Panadería</button><button type="button" class="filtro" data-cat="Fritos y salados">Fritos y salados</button><button type="button" class="filtro" data-cat="Pastelería">Pastelería</button></nav><main class="grilla" id="grilla"><article class="tarjeta" data-id="tinto-sencillo"><a class="foto" href="./p/tinto-sencillo/"><img loading="lazy" decoding="async" src="./img/p/tinto-sencillo.jpg" alt="Tinto sencillo"><span class="cat">Cafetería</span></a><div class="info"><h3>Tinto sencillo</h3><div class="precio">$ 1.000</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="tinto-sencillo">Pedir</button><button type="button" class="b-comp" data-compartir="tinto-sencillo" aria-label="Compartir Tinto sencillo">Compartir</button><a class="b-ficha" href="./p/tinto-sencillo/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="tinto-grande"><a class="foto" href="./p/tinto-grande/"><img loading="lazy" decoding="async" src="./img/p/tinto-grande.jpg" alt="Tinto grande"><span class="cat">Cafetería</span></a><div class="info"><h3>Tinto grande</h3><div class="precio">$ 1.500</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="tinto-grande">Pedir</button><button type="button" class="b-comp" data-compartir="tinto-grande" aria-label="Compartir Tinto grande">Compartir</button><a class="b-ficha" href="./p/tinto-grande/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="cafe-con-leche"><a class="foto" href="./p/cafe-con-leche/"><img loading="lazy" decoding="async" src="./img/p/cafe-con-leche.jpg" alt="Café con leche"><span class="cat">Cafetería</span></a><div class="info"><h3>Café con leche</h3><div class="precio">$ 2.500</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="cafe-con-leche">Pedir</button><button type="button" class="b-comp" data-compartir="cafe-con-leche" aria-label="Compartir Café con leche">Compartir</button><a class="b-ficha" href="./p/cafe-con-leche/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="bunuelo"><a class="foto" href="./p/bunuelo/"><img loading="lazy" decoding="async" src="./img/p/bunuelo.jpg" alt="Buñuelo tradicional"><span class="cat">Panadería</span></a><div class="info"><h3>Buñuelo tradicional</h3><div class="precio">$ 2.000</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="bunuelo">Pedir</button><button type="button" class="b-comp" data-compartir="bunuelo" aria-label="Compartir Buñuelo tradicional">Compartir</button><a class="b-ficha" href="./p/bunuelo/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="pandebono"><a class="foto" href="./p/pandebono/"><img loading="lazy" decoding="async" src="./img/p/pandebono.jpg" alt="Pandebono"><span class="cat">Panadería</span></a><div class="info"><h3>Pandebono</h3><div class="precio">$ 2.500</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="pandebono">Pedir</button><button type="button" class="b-comp" data-compartir="pandebono" aria-label="Compartir Pandebono">Compartir</button><a class="b-ficha" href="./p/pandebono/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="empanada"><a class="foto" href="./p/empanada/"><img loading="lazy" decoding="async" src="./img/p/empanada.jpg" alt="Empanada (carne/pollo)"><span class="cat">Fritos y salados</span></a><div class="info"><h3>Empanada (carne/pollo)</h3><div class="precio">$ 3.000</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="empanada">Pedir</button><button type="button" class="b-comp" data-compartir="empanada" aria-label="Compartir Empanada (carne/pollo)">Compartir</button><a class="b-ficha" href="./p/empanada/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="pastel-pollo"><a class="foto" href="./p/pastel-pollo/"><img loading="lazy" decoding="async" src="./img/p/pastel-pollo.jpg" alt="Pastel de pollo"><span class="cat">Fritos y salados</span></a><div class="info"><h3>Pastel de pollo</h3><div class="precio">$ 4.000</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="pastel-pollo">Pedir</button><button type="button" class="b-comp" data-compartir="pastel-pollo" aria-label="Compartir Pastel de pollo">Compartir</button><a class="b-ficha" href="./p/pastel-pollo/">Ver ficha</a></div></div></article><article class="tarjeta" data-id="torta-porcion"><a class="foto" href="./p/torta-porcion/"><img loading="lazy" decoding="async" src="./img/p/torta-porcion.jpg" alt="Porción de torta"><span class="cat">Pastelería</span></a><div class="info"><h3>Porción de torta</h3><div class="precio">$ 6.500</div><div class="acciones-t"><button type="button" class="b-pedir" data-pedir="torta-porcion">Pedir</button><button type="button" class="b-comp" data-compartir="torta-porcion" aria-label="Compartir Porción de torta">Compartir</button><a class="b-ficha" href="./p/torta-porcion/">Ver ficha</a></div></div></article></main><footer class="pie"><img src="./img/logo.jpg" alt=""><br>Panadería &amp; Pastelería D'fred · «El Sabor Hecho Tradición»<br><small>Demo desarrollada por ZASCA – Cámara de Comercio de Casanare</small><a class="acceso-interno" href="./panel/">Acceso interno</a><div class="credito-enlaweb"><a href="https://enlaweb.click" target="_blank" rel="noopener"><span class="credito-texto">Desarrollo web por</span><img src="https://enlaweb.click/logo-dotc.png" alt="enlaweb.click" width="26" height="26"><strong><span class="marca">enlaweb</span><span class="dominio">.click</span></strong></a></div></footer><div class="barra" id="barra"></div><div class="velo" id="velo"></div><div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-label="Tu pedido"><div class="asa"></div><div id="hoja-cuerpo"></div></div><div class="toast" id="toast" role="status"></div><script>window.DFRED={base:"./",pagina:"catalogo",productos:[{"id": "tinto-sencillo", "slug": "tinto-sencillo", "nombre": "Tinto sencillo", "categoria": "Cafetería", "precio": 1000, "foto": "img/p/tinto-sencillo.jpg", "orden": 1}, {"id": "tinto-grande", "slug": "tinto-grande", "nombre": "Tinto grande", "categoria": "Cafetería", "precio": 1500, "foto": "img/p/tinto-grande.jpg", "orden": 2}, {"id": "cafe-con-leche", "slug": "cafe-con-leche", "nombre": "Café con leche", "categoria": "Cafetería", "precio": 2500, "foto": "img/p/cafe-con-leche.jpg", "orden": 3}, {"id": "bunuelo", "slug": "bunuelo", "nombre": "Buñuelo tradicional", "categoria": "Panadería", "precio": 2000, "foto": "img/p/bunuelo.jpg", "orden": 4}, {"id": "pandebono", "slug": "pandebono", "nombre": "Pandebono", "categoria": "Panadería", "precio": 2500, "foto": "img/p/pandebono.jpg", "orden": 5}, {"id": "empanada", "slug": "empanada", "nombre": "Empanada (carne/pollo)", "categoria": "Fritos y salados", "precio": 3000, "foto": "img/p/empanada.jpg", "orden": 6}, {"id": "pastel-pollo", "slug": "pastel-pollo", "nombre": "Pastel de pollo", "categoria": "Fritos y salados", "precio": 4000, "foto": "img/p/pastel-pollo.jpg", "orden": 7}, {"id": "torta-porcion", "slug": "torta-porcion", "nombre": "Porción de torta", "categoria": "Pastelería", "precio": 6500, "foto": "img/p/torta-porcion.jpg", "orden": 8}]};</script><script src="./config.js?v=202612261700"></script><script src="./catalogo.js?v=202612261700"></script>
 </body>
 </html>

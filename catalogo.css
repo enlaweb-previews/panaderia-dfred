@@ -1,0 +1,96 @@
+/* Vitrina pública Panadería & Pastelería D'fred (Fase 2). Paleta negro/dorado del logo. */
+:root{--negro:#14110F;--cafe:#1E1814;--oro:#F2B83B;--oro2:#D99B26;--crema:#FFFDF7;--crema2:#FAF3E0;--texto:#231C17;--suave:#6E6258;--linea:#EADFC8;--rojo:#C93B2B;--verde:#217A4B;--wa:#1FAF57}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#E9E1D0;color:var(--texto);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+body{padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.cinta{background:var(--oro);color:var(--negro);text-align:center;font-size:12px;font-weight:700;padding:5px 10px}
+.cab{max-width:980px;margin:0 auto;background:radial-gradient(circle at 20% 0%,#2a221c 0%,var(--negro) 70%);color:var(--crema);padding:18px 16px 16px}
+.cab-fila{display:flex;align-items:center;gap:14px}
+.cab img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--oro);flex:0 0 auto}
+.cab h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:24px;line-height:1.15;color:var(--oro)}
+.cab p{margin:4px 0 0;font-size:13px;color:#d9cdb8}
+.chips-info{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip-info{font-size:12px;font-weight:600;border:1px solid #5b4b3c;border-radius:999px;padding:3px 10px;color:#f1e6d0}
+.filtros{max-width:980px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:var(--crema);position:sticky;top:0;z-index:15;border-bottom:1px solid var(--linea);scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtro{flex:0 0 auto;border:1px solid var(--linea);background:var(--crema2);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;color:var(--texto)}
+.filtro.on{background:var(--negro);color:var(--oro);border-color:var(--negro)}
+.grilla{max-width:980px;margin:0 auto;background:var(--crema);display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+@media (min-width:720px){.grilla{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:960px){.grilla{grid-template-columns:repeat(4,1fr)}}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(20,17,15,.08)}
+.tarjeta .foto{display:block;position:relative;width:100%;aspect-ratio:4/5;flex:0 0 auto;overflow:hidden;background:var(--crema2)}
+.tarjeta .foto img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center;display:block}
+.tarjeta .cat{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;background:rgba(20,17,15,.78);color:var(--oro);padding:3px 8px;border-radius:999px}
+.tarjeta.agotado .foto img{filter:grayscale(.8);opacity:.7}
+.tarjeta .info{padding:8px 10px 10px;display:flex;flex-direction:column;flex:1}
+.tarjeta h3{margin:0;font-size:14.5px;line-height:1.25;min-height:36px}
+.tarjeta .precio{color:var(--oro2);font-weight:800;font-size:17px;margin:2px 0 8px}
+.acciones-t{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.acciones-t button,.acciones-t a{border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:700;text-align:center;text-decoration:none;border:1px solid var(--linea);background:var(--crema2);color:var(--negro);line-height:1.2}
+.acciones-t .b-pedir{grid-column:1/-1;background:var(--negro);color:var(--oro);border-color:var(--negro);font-size:14px;padding:10px 4px}
+.acciones-t .b-pedir.en-pedido{background:var(--oro);color:var(--negro);border-color:var(--oro2)}
+.acciones-t .agotado-txt{grid-column:1/-1;background:#f1e9d8;color:var(--suave);border-radius:10px;padding:10px 4px;text-align:center;font-size:13px;font-weight:700}
+.vacio{grid-column:1/-1;text-align:center;color:var(--suave);padding:30px 10px}
+/* Ficha */
+.ficha-top{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:4/5;overflow:hidden;background:var(--crema2)}
+.ficha-top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.ficha-top .volver,.ficha-top .compartir{position:absolute;top:12px;border:0;border-radius:999px;background:rgba(20,17,15,.82);color:var(--oro);font-weight:700;font-size:13px;padding:8px 12px;text-decoration:none}
+.ficha-top .volver{left:12px}.ficha-top .compartir{right:12px}
+.ficha{max-width:640px;margin:0 auto;background:var(--crema);padding:16px 16px 8px}
+.cat-ficha{display:inline-block;font-size:12px;font-weight:700;color:var(--oro2);text-transform:uppercase;letter-spacing:.04em}
+.ficha h1{font-family:"Playfair Display",Georgia,serif;font-size:28px;margin:4px 0 6px;color:var(--negro)}
+.ficha .precio{font-size:26px;font-weight:800;color:var(--oro2);margin:0 0 10px}
+.cant-grande{display:inline-flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:4px}
+.cant-grande button{width:42px;height:42px;border:0;border-radius:11px;background:var(--negro);color:var(--oro);font-size:24px;font-weight:800}
+.cant-grande b{min-width:28px;text-align:center;font-size:20px}
+.acciones{display:grid;gap:10px;margin-top:14px}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--wa);color:#fff;font-weight:800;font-size:16px;padding:14px;text-decoration:none;width:100%}
+.btn-sec{display:block;border:1px solid var(--linea);border-radius:14px;background:var(--crema2);color:var(--negro);font-weight:700;font-size:15px;padding:13px;text-align:center;text-decoration:none;width:100%}
+.otros{max-width:640px;margin:0 auto;background:var(--crema);padding:10px 0 6px}
+.otros h2{font-size:17px;margin:8px 16px}
+.carrusel{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 12px}
+.carrusel a{flex:0 0 120px;text-decoration:none;font-size:12.5px;font-weight:600}
+.carrusel img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:12px;display:block;background:var(--crema2)}
+.carrusel span{display:block;margin-top:4px;line-height:1.2}
+#ficha-dinamica{max-width:640px;margin:0 auto;background:var(--crema);min-height:40vh}
+/* Pie */
+.pie{max-width:980px;margin:0 auto;background:var(--negro);color:#d9cdb8;text-align:center;padding:22px 14px 10px;font-size:14px}
+.ficha ~ .pie,.otros ~ .pie,#ficha-dinamica ~ .pie{max-width:640px}
+.pie img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--oro)}
+.pie small{font-size:12px;color:#a99c89}
+.acceso-interno{display:block;margin:12px 0 0;font-size:12px;color:#8f8374;text-decoration:underline}
+.credito-enlaweb{text-align:center;padding:16px 8px;margin-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+.credito-enlaweb a{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14px;white-space:nowrap;background:transparent}
+.credito-enlaweb img{width:26px;height:26px;max-width:26px;display:block;object-fit:contain;opacity:1;filter:none;border:0;border-radius:0}
+.credito-enlaweb .credito-texto{color:#BDBFB6}
+.credito-enlaweb strong{font-size:16px}
+.credito-enlaweb .marca{color:#F3F0E6}
+.credito-enlaweb .dominio{color:#E5C527}
+/* Barra y hoja de pedido */
+.barra{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:980px;z-index:25;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(233,225,208,.98),rgba(233,225,208,.85))}
+.barra .btn-wa{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.barra .cant{margin-left:auto;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;font-size:14px}
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.velo.on{opacity:1;pointer-events:auto}
+.hoja{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--crema);border-radius:22px 22px 0 0;z-index:41;transition:.25s;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.hoja.on{transform:translate(-50%,0)}
+.asa{width:44px;height:5px;border-radius:9px;background:#d8ccb4;margin:4px auto 10px}
+.hoja h2{margin:4px 0 10px;font-size:20px}
+.linea{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.linea img{width:48px;height:60px;border-radius:10px;object-fit:cover;object-position:center}
+.linea .n{flex:1;min-width:0;font-weight:700;font-size:14px}
+.linea .n small{display:block;color:var(--suave);font-weight:500}
+.contador{display:inline-flex;align-items:center;gap:8px}
+.contador button{width:32px;height:32px;border:0;border-radius:9px;background:var(--negro);color:var(--oro);font-size:18px;font-weight:800}
+.total-linea{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:10px 0}
+.campo{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--suave)}
+.campo input,.campo textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--linea);border-radius:12px;padding:11px 12px;background:#fff;font-size:16px;color:var(--texto)}
+.aviso-demo{background:#FFF1CC;color:#8A5A00;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.previa{white-space:pre-wrap;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px;font-size:14px;line-height:1.45}
+.cerrar{float:right;border:0;background:transparent;font-size:22px;color:var(--suave)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);max-width:420px;width:calc(100% - 28px);background:var(--negro);color:var(--crema);border-left:5px solid var(--oro);border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
