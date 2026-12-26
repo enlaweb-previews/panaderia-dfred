@@ -1,6 +1,6 @@
 /* Service worker de la vitrina pública D'fred (Fase 2). Reemplaza al antiguo service worker del panel que vivía en la raíz:
  * borra las cachés viejas «dfred-…» y sirve la vitrina desde la red (caché solo como respaldo sin señal). La API nunca se guarda. */
-var CACHE = 'dfred-vitrina-202612261700';
+var CACHE = 'dfred-vitrina-202612261730';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
