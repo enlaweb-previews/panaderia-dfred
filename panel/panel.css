@@ -186,3 +186,16 @@ label{display:block;font-size:13px;font-weight:700;color:var(--suave);margin:10p
 #pin .credito-enlaweb{width:100%;border-top-color:rgba(255,255,255,.12);margin-top:22px}
 #pin .credito-enlaweb .credito-texto{color:#BDBFB6}
 #pin .credito-enlaweb .marca{color:#F3F0E6}
+
+/* Caja por fecha */
+.atajos-caja{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.atajos-caja button{border:1px solid var(--linea,#e3d8c4);background:#fff;border-radius:11px;padding:11px 2px;font-weight:700;font-size:13.5px;color:var(--suave);cursor:pointer}
+.atajos-caja button.on{background:var(--negro);color:var(--oro);border-color:var(--negro)}
+.rango-caja{margin-bottom:10px}
+.rango-caja .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rango-caja label{margin-top:6px}
+.periodo-caja{font-weight:800;font-size:16px;margin:4px 2px 10px}
+.tabla-dias .fila-dia{cursor:pointer}
+.tabla-dias .fila-dia:hover,.tabla-dias .fila-dia:focus{background:var(--crema2);outline:none}
+.tabla-dias td,.tabla-dias th{padding:9px 4px}
+@media (max-width:360px){.atajos-caja button{font-size:12px;padding:10px 1px}}

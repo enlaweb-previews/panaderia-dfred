@@ -11,7 +11,7 @@
     carrito: {}, est: null, res: null, invSub: 'PRODUCTO', invItem: '', invMov: '', gastoCat: 'Gasto menudo', gastoMedio: 'Efectivo',
     base: {}, contado: {}, ocupado: false,
     gastoCompra: false, gastoValor: '', gastoValorTocado: false, gastoMedio: 'Efectivo',
-    lote: null, admSub: 'PRODUCTO', editando: null, editTipo: '', fotoBlob: null, fotoUrl: null, actualizado: 0
+    lote: null, admSub: 'PRODUCTO', caja: null, cajaModo: 'hoy', cajaDia: '', cajaDesde: '', cajaHasta: '', cajaMes: '', cajaNoDisponible: false, editando: null, editTipo: '', fotoBlob: null, fotoUrl: null, actualizado: 0
   };
   var cola = leerCola();
 
@@ -80,7 +80,7 @@
     var promesa = get('estado').then(function (r) {
       if (!r.ok) { if (r.codigo === 'PIN') { salir(); } else toast(r.error || 'Error al cargar', true); return r; }
       S.est = r; S.actualizado = Date.now(); guardarLocal(CLAVE_EST, r);
-      if (S.tab === 'caja') return cargarResumen().then(function () { render(); return r; });
+      if (S.tab === 'caja') return cargarCaja().then(function () { render(); return r; });
       render(); return r;
     }).catch(function () {
       if (!S.est) S.est = leerLocal(CLAVE_EST);
@@ -140,7 +140,7 @@
     if (!e) { v.innerHTML = '<div class="cargando">Cargando…</div>'; return; }
     v.className = 'vista' + (S.tab === 'pedido' ? '' : ' sin-carrito');
     if (S.lote) { v.className = 'vista sin-carrito'; v.innerHTML = vLote(e); return; }
-    v.innerHTML = S.tab === 'pedido' ? vPedido(e) : S.tab === 'inventario' ? vInventario(e) : S.tab === 'gastos' ? vGastos(e) : S.tab === 'productos' ? vProductos(e) : vCaja(e);
+    v.innerHTML = S.tab === 'pedido' ? vPedido(e) : S.tab === 'inventario' ? vInventario(e) : S.tab === 'gastos' ? vGastos(e) : S.tab === 'productos' ? vProductos(e) : vCajaFechas(e);
   }
   function badgeStock(p, disp) {
     if (!p.controla) return '<span class="badge neutro">' + esc(p.categoria) + '</span>';
@@ -294,6 +294,167 @@
     return h;
   }
 
+
+
+  /* ───── Caja por fecha: Hoy / Ayer / 7 días / Rango / Mes (filtrado local sobre datos_caja) ───── */
+  var CLAVE_CAJA = 'dfred_caja_v1';
+  function sumarDias(iso, n) { var d = new Date(iso + 'T12:00:00-05:00'); d = new Date(d.getTime() + n * 86400000); var p = partes(d); return p.year + '-' + p.month + '-' + p.day; }
+  function fechaCorta(iso) {
+    if (!iso) return '';
+    return new Intl.DateTimeFormat('es-CO', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso + 'T12:00:00-05:00')).replace(/\./g, '');
+  }
+  function nombreMes(m) {
+    if (!m) return '';
+    var t = new Intl.DateTimeFormat('es-CO', { timeZone: TZ, month: 'long', year: 'numeric' }).format(new Date(m + '-15T12:00:00-05:00'));
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function mesAnterior(m) { var y = Number(m.slice(0, 4)), mm = Number(m.slice(5, 7)) - 1; if (mm === 0) { mm = 12; y--; } return y + '-' + (mm < 10 ? '0' : '') + mm; }
+  function hoyPanel() { return (S.est && S.est.hoy) || (S.caja && S.caja.hoy) || (function () { var p = partes(); return p.year + '-' + p.month + '-' + p.day; })(); }
+  function cargarCaja() {
+    return get('datos_caja').then(function (r) {
+      if (r.ok) { S.caja = r; guardarLocal(CLAVE_CAJA, r); }
+      else if (r.error && /no válida/i.test(r.error)) S.cajaNoDisponible = true;
+      return r;
+    }).catch(function () { if (!S.caja) S.caja = leerLocal(CLAVE_CAJA); });
+  }
+  function vacioT() { return { ventas: 0, unidades: 0, tickets: 0, gastos: 0, gastosEfectivo: 0, neto: 0, medios: { 'Efectivo': 0, 'Datáfono / Tarjeta': 0, 'Transferencia / QR': 0 } }; }
+  function agregarT(dst, o) {
+    if (!o) return;
+    dst.ventas += o.v || 0; dst.unidades += o.u || 0; dst.tickets += o.tk || 0; dst.gastos += o.g || 0;
+    Object.keys(dst.medios).forEach(function (m) { dst.medios[m] += (o.mp && o.mp[m]) || 0; });
+    dst.gastosEfectivo += (o.gp && o.gp['Efectivo']) || 0;
+    dst.neto = dst.ventas - dst.gastos;
+  }
+  function diasCaja() { return (S.caja && S.caja.dias) || []; }
+  function diaCaja(iso) { var l = diasCaja(); for (var i = 0; i < l.length; i++) if (l[i].dia === iso) return l[i]; return null; }
+  function totalesPeriodo(desde, hasta) {
+    var t = { 'Mañana': vacioT(), 'Tarde': vacioT(), 'Total': vacioT() }, dias = [];
+    diasCaja().forEach(function (x) {
+      if (x.dia < desde || x.dia > hasta) return;
+      dias.push(x);
+      ['Mañana', 'Tarde'].forEach(function (tn) { agregarT(t[tn], x[tn]); agregarT(t.Total, x[tn]); });
+    });
+    return { t: t, dias: dias };
+  }
+  function periodoCaja() {
+    var hoy = hoyPanel(), modo = S.cajaModo || 'hoy';
+    if (modo === 'ayer') { var a = sumarDias(hoy, -1); return { tipo: 'dia', desde: a, hasta: a, etiqueta: 'Ayer · ' + fechaCorta(a) }; }
+    if (modo === 'dia') { var x = S.cajaDia || hoy; return { tipo: 'dia', desde: x, hasta: x, etiqueta: fechaCorta(x) }; }
+    if (modo === '7d') { var d7 = sumarDias(hoy, -6); return { tipo: 'rango', desde: d7, hasta: hoy, etiqueta: 'Últimos 7 días · ' + fechaCorta(d7) + ' – ' + fechaCorta(hoy) }; }
+    if (modo === 'rango') {
+      var de = S.cajaDesde || sumarDias(hoy, -6), ha = S.cajaHasta || hoy;
+      if (de > ha) { var tmp = de; de = ha; ha = tmp; }
+      if (de === ha) return { tipo: 'dia', desde: de, hasta: ha, etiqueta: fechaCorta(de) };
+      return { tipo: 'rango', desde: de, hasta: ha, etiqueta: 'Del ' + fechaCorta(de) + ' al ' + fechaCorta(ha) };
+    }
+    if (modo === 'mes') {
+      var m = S.cajaMes || hoy.slice(0, 7), y = Number(m.slice(0, 4)), mm = Number(m.slice(5, 7)), ult = new Date(Date.UTC(y, mm, 0)).getUTCDate();
+      return { tipo: 'mes', mes: m, desde: m + '-01', hasta: m + '-' + (ult < 10 ? '0' : '') + ult, etiqueta: nombreMes(m) };
+    }
+    return { tipo: 'dia', desde: hoy, hasta: hoy, etiqueta: 'Hoy · ' + fechaCorta(hoy) };
+  }
+  function controlesCaja() {
+    var modo = S.cajaModo || 'hoy', hoy = hoyPanel();
+    var atajo = function (k, txt) { var on = modo === k || (k === 'hoy' && modo === 'dia' && S.cajaDia === hoy); return '<button type="button" data-acc="caja-modo" data-v="' + k + '" class="' + (on ? 'on' : '') + '">' + txt + '</button>'; };
+    var h = '<div class="atajos-caja" id="atajos-caja">' + atajo('hoy', 'Hoy') + atajo('ayer', 'Ayer') + atajo('7d', '7 días') + atajo('rango', 'Rango') + atajo('mes', 'Mes') + '</div>';
+    if (modo === 'rango' || modo === 'dia') {
+      var de = modo === 'dia' ? (S.cajaDia || hoy) : (S.cajaDesde || sumarDias(hoy, -6)), ha = modo === 'dia' ? de : (S.cajaHasta || hoy);
+      h += '<div class="card rango-caja"><div class="dos"><div><label for="caja-desde">Desde</label><input id="caja-desde" class="campo" type="date" max="' + esc(hoy) + '" value="' + esc(de) + '"></div>' +
+        '<div><label for="caja-hasta">Hasta</label><input id="caja-hasta" class="campo" type="date" max="' + esc(hoy) + '" value="' + esc(ha) + '"></div></div>' +
+        '<label for="caja-fecha">O elige un día</label><input id="caja-fecha" class="campo" type="date" max="' + esc(hoy) + '" value="' + (modo === 'dia' ? esc(S.cajaDia || hoy) : '') + '"></div>';
+    }
+    if (modo === 'mes') {
+      var meses = ((S.caja && S.caja.meses) || []).map(function (m) { return m.mes; });
+      if (meses.indexOf(hoy.slice(0, 7)) < 0) meses.push(hoy.slice(0, 7));
+      meses.sort().reverse();
+      var sel = S.cajaMes || hoy.slice(0, 7);
+      h += '<div class="card rango-caja"><label for="caja-mes">Mes</label><select id="caja-mes" class="campo">' + meses.map(function (m) { return '<option value="' + esc(m) + '"' + (m === sel ? ' selected' : '') + '>' + esc(nombreMes(m)) + '</option>'; }).join('') + '</select></div>';
+    }
+    return h;
+  }
+  function kpisPeriodo(T, etiqueta) {
+    return '<div class="kpis"><div class="kpi"><small>Ventas</small><b>' + plata(T.ventas) + '</b></div><div class="kpi"><small>Gastos</small><b>' + plata(T.gastos) + '</b></div>' +
+      '<div class="kpi osc"><small>Neto</small><b>' + plata(T.neto) + '</b></div><div class="kpi"><small>Pedidos</small><b>' + T.tickets + '</b></div></div>';
+  }
+  function mediosHtml(T) {
+    var mx = Math.max(T.medios['Efectivo'], T.medios['Datáfono / Tarjeta'], T.medios['Transferencia / QR'], 1);
+    return '<div class="card"><b>Ventas por medio de pago</b>' + Object.keys(T.medios).map(function (k) {
+      return '<div style="margin-top:8px"><div class="renglon" style="border:0;padding:0"><span>' + esc(k) + '</span><b>' + plata(T.medios[k]) + '</b></div><div class="barra"><i style="width:' + Math.round(T.medios[k] / mx * 100) + '%"></i></div></div>';
+    }).join('') + '</div>';
+  }
+  function comparativoHtml(t, titulo) {
+    var m = t['Mañana'], ta = t['Tarde'], mx = Math.max(m.ventas, ta.ventas, 1);
+    var col = function (nom, o) {
+      return '<div class="col"><h3>' + nom + '</h3><div class="barra"><i style="width:' + Math.round(o.ventas / mx * 100) + '%"></i></div>' +
+        '<div class="renglon"><span>Ventas</span><b>' + plata(o.ventas) + '</b></div><div class="renglon"><span>Pedidos</span><b>' + o.tickets + '</b></div>' +
+        '<div class="renglon"><span>Unidades</span><b>' + o.unidades + '</b></div><div class="renglon"><span>Gastos</span><b>' + plata(o.gastos) + '</b></div>' +
+        '<div class="renglon fuerte"><span>Neto</span><b>' + plata(o.neto) + '</b></div></div>';
+    };
+    return '<h2>' + esc(titulo) + '</h2><div class="comp">' + col('☀️ Mañana', m) + col('🌙 Tarde', ta) + '</div>';
+  }
+  function cuadreDiaHtml(dia) {
+    var t = S.turno, x = diaCaja(dia), g = x && x.cuadres ? x.cuadres[t] : null;
+    var k = dia + '|' + t;
+    var o = vacioT(); if (x) agregarT(o, x[t]);
+    var base = S.base[k] != null ? S.base[k] : (g ? g.base : 100000);
+    var contado = S.contado[k] != null ? S.contado[k] : (g ? g.contado : null);
+    var esperado = base + o.medios['Efectivo'] - o.gastosEfectivo;
+    var dif = contado == null || contado === '' ? null : Number(contado) - esperado;
+    var h = '<div class="card" id="cuadre-card"><h2 style="margin-top:0">Cuadre del ' + esc(fechaCorta(dia)) + ' — Turno ' + esc(t) + '</h2><p class="sub">Cambia el turno en la barra de arriba. Puedes cuadrar hoy o un día anterior (por ejemplo, ayer).</p>' +
+      '<label for="cj-base">Base inicial de caja</label><input id="cj-base" class="campo" type="number" inputmode="numeric" min="0" step="1000" value="' + esc(base) + '">' +
+      '<div style="margin-top:10px"><div class="renglon"><span>+ Ventas en efectivo</span><b>' + plata(o.medios['Efectivo']) + '</b></div>' +
+      '<div class="renglon"><span>− Gastos pagados en efectivo</span><b>' + plata(o.gastosEfectivo) + '</b></div>' +
+      '<div class="renglon fuerte"><span>= Efectivo esperado</span><b id="cj-esp">' + plata(esperado) + '</b></div></div>' +
+      '<label for="cj-contado">Efectivo contado en caja</label><input id="cj-contado" class="campo grande" type="number" inputmode="numeric" min="0" step="100" placeholder="$ 0" value="' + (contado == null ? '' : esc(contado)) + '">' +
+      resultadoHtml(dif) +
+      '<div style="margin-top:10px"><div class="renglon"><span>Ventas por Datáfono / Tarjeta</span><b>' + plata(o.medios['Datáfono / Tarjeta']) + '</b></div>' +
+      '<div class="renglon"><span>Ventas por Transferencia / QR</span><b>' + plata(o.medios['Transferencia / QR']) + '</b></div>' +
+      '<div class="renglon fuerte"><span>Total ventas del turno</span><b>' + plata(o.ventas) + '</b></div></div>' +
+      '<div style="margin-top:10px"><button type="button" class="btn" data-acc="guardar-cuadre"' + (S.ocupado ? ' disabled' : '') + '>Guardar cuadre del ' + esc(fechaCorta(dia)) + ' · ' + esc(t) + '</button></div></div>';
+    var guardados = x && x.cuadres ? ['Mañana', 'Tarde'].filter(function (tn) { return x.cuadres[tn]; }) : [];
+    h += '<h2>Cuadres guardados del ' + esc(fechaCorta(dia)) + '</h2>' + (guardados.length ? '<div class="lista">' + guardados.map(function (tn) {
+      var c = x.cuadres[tn];
+      return '<div class="item"><div class="cuerpo"><div class="l1"><span>' + (tn === 'Mañana' ? '☀️' : '🌙') + ' Turno ' + esc(tn) + '</span><span>' + esc(c.resultado) + (c.diferencia ? ' ' + plata(c.diferencia) : '') + '</span></div>' +
+        '<div class="l2">Base ' + plata(c.base) + ' · Esperado ' + plata(c.esperado) + ' · Contado ' + (c.contado == null ? '—' : plata(c.contado)) + (c.hora ? ' · registrado ' + esc(c.hora) : '') + (c.nota ? ' · ' + esc(c.nota) : '') + '</div></div></div>';
+    }).join('') + '</div>' : '<div class="vacio">Todavía no hay cuadres guardados ese día.</div>');
+    return h;
+  }
+  function vCajaFechas(e) {
+    var P = periodoCaja(), h = controlesCaja();
+    if (!S.caja) return h + '<div class="cargando">' + (S.cajaNoDisponible ? 'El servidor todavía no tiene los datos de caja por fecha. Actualiza el Apps Script.' : 'Cargando datos de caja…') + '</div>';
+    h += '<p class="periodo-caja" id="periodo-caja">' + esc(P.etiqueta) + '</p>';
+    var per = totalesPeriodo(P.desde, P.hasta), T = per.t.Total;
+    if (P.tipo === 'dia') {
+      h += kpisPeriodo(T) + '<div style="height:10px"></div>' + mediosHtml(T);
+      h += comparativoHtml(per.t, 'Comparativo Mañana vs. Tarde · ' + P.etiqueta);
+      h += '<h2>Cuadre de caja</h2>' + cuadreDiaHtml(P.desde);
+    } else {
+      h += kpisPeriodo(T) + '<div style="height:10px"></div>' + mediosHtml(T);
+      h += comparativoHtml(per.t, 'Comparativo Mañana vs. Tarde · ' + (P.tipo === 'mes' ? nombreMes(P.mes) : 'período'));
+      if (P.tipo === 'mes') {
+        var pm = mesAnterior(P.mes), ant = totalesPeriodo(pm + '-01', pm + '-31').t.Total;
+        h += '<h2>Comparativo con el mes anterior</h2>';
+        if (!ant.ventas && !ant.gastos) h += '<div class="vacio">No hay datos de ' + esc(nombreMes(pm)) + '.</div>';
+        else {
+          var fila = function (nom, a, b, dinero) {
+            var dif = b - a, pct = a ? Math.round(dif / Math.abs(a) * 100) : null, f = dinero ? plata : function (n) { return String(n); };
+            return '<tr><td>' + nom + '</td><td class="num">' + f(a) + '</td><td class="num">' + f(b) + '</td><td class="num"' + (dif < 0 ? ' style="color:var(--rojo)"' : '') + '>' + (dif > 0 ? '+' : '') + f(dif) + (pct == null ? '' : ' (' + (pct > 0 ? '+' : '') + pct + ' %)') + '</td></tr>';
+          };
+          h += '<div class="card"><table><thead><tr><th></th><th class="num">' + esc(nombreMes(pm)) + '</th><th class="num">' + esc(nombreMes(P.mes)) + '</th><th class="num">Diferencia</th></tr></thead><tbody>' +
+            fila('Ventas', ant.ventas, T.ventas, true) + fila('Gastos', ant.gastos, T.gastos, true) + fila('Neto', ant.neto, T.neto, true) + fila('Pedidos', ant.tickets, T.tickets, false) + '</tbody></table></div>';
+        }
+      }
+      h += '<h2>Día por día</h2><p class="sub">Toca un día para ver su detalle y su cuadre.</p>';
+      h += '<div class="card"><table class="tabla-dias"><thead><tr><th>Día</th><th class="num">Mañana</th><th class="num">Tarde</th><th class="num">Gastos</th><th class="num">Neto</th></tr></thead><tbody>' +
+        (per.dias.length ? per.dias.slice().reverse().map(function (x) {
+          var m = vacioT(), t = vacioT(); agregarT(m, x['Mañana']); agregarT(t, x['Tarde']);
+          var neto = m.neto + t.neto;
+          return '<tr class="fila-dia" data-acc="caja-dia" data-v="' + esc(x.dia) + '" tabindex="0"><td><b>' + esc(x.dia.slice(8) + '/' + x.dia.slice(5, 7)) + '</b></td><td class="num">' + plata(m.ventas) + '</td><td class="num">' + plata(t.ventas) + '</td><td class="num">' + plata(m.gastos + t.gastos) + '</td><td class="num"' + (neto < 0 ? ' style="color:var(--rojo)"' : '') + '>' + plata(neto) + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="vacio">Sin movimientos en este período.</td></tr>') + '</tbody></table></div>';
+    }
+    if (C.SHEET_URL) h += '<a class="enlace" href="' + esc(C.SHEET_URL) + '" target="_blank" rel="noopener">Abrir la hoja de Google Sheets ↗</a>';
+    return h;
+  }
 
   /* ───── Compra de insumo enlazada con Gastos ───── */
   function aplicaGastoCompra() { return S.invSub === 'INSUMO' && S.invMov === 'Compra / Entrada'; }
@@ -569,14 +730,18 @@
     }).catch(function () { ocupado(false); toast('Sin conexión: el movimiento no se guardó', true); render(); });
   }
   function guardarCuadre() {
-    var c = cuadreActual(S.est);
-    if (c.contado == null || c.contado === '') return toast('Escribe el efectivo contado', true);
+    var P = periodoCaja(), dia = P.desde, t = S.turno, k = dia + '|' + t;
+    var x = diaCaja(dia), g = x && x.cuadres ? x.cuadres[t] : null, o = vacioT(); if (x) agregarT(o, x[t]);
+    var base = S.base[k] != null ? S.base[k] : (g ? g.base : 100000);
+    var contado = S.contado[k] != null ? S.contado[k] : (g ? g.contado : null);
+    if (contado == null || contado === '') return toast('Escribe el efectivo contado', true);
     ocupado(true); render();
-    post('cuadre_caja', { turno: S.turno, base: c.base, contado: Number(c.contado) }).then(function (r) {
+    post('cuadre_caja', { turno: t, base: base, contado: Number(contado), dia: dia }).then(function (r) {
       ocupado(false);
       if (!r.ok) { toast(r.error || 'No se pudo guardar', true); render(); return; }
-      delete S.base[S.turno]; delete S.contado[S.turno];
-      toast('✔ Cuadre ' + S.turno + ': ' + r.resultado + (r.diferencia ? ' ' + plata(Math.abs(r.diferencia)) : '')); return cargar();
+      delete S.base[k]; delete S.contado[k];
+      toast('✔ Cuadre ' + fechaCorta(dia) + ' · ' + t + ': ' + r.resultado + (r.diferencia ? ' ' + plata(Math.abs(r.diferencia)) : ''));
+      return cargar();
     }).catch(function () { ocupado(false); toast('Sin conexión: el cuadre no se guardó', true); render(); });
   }
 
@@ -586,7 +751,7 @@
     $('#salir').addEventListener('click', salir);
     $('#actualizar').addEventListener('click', function () {
       var b = $('#actualizar'); b.classList.add('girando');
-      Promise.all([cargar(true), S.tab === 'caja' ? cargarResumen() : null]).then(function (r) { b.classList.remove('girando'); if (r[0] && r[0].ok) toast('Datos actualizados'); if (S.tab === 'caja') render(); });
+      Promise.all([cargar(true), S.tab === 'caja' ? cargarCaja() : null]).then(function (r) { b.classList.remove('girando'); if (r[0] && r[0].ok) toast('Datos actualizados'); if (S.tab === 'caja') render(); });
     });
     $('#seg-turno').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -596,7 +761,7 @@
       var b = e.target.closest('button'); if (!b) return;
       S.tab = b.dataset.tab; S.lote = null; S.editando = null; window.scrollTo(0, 0); render();
       cargar();   // SWR: ya se pintó lo guardado; se refresca en segundo plano
-      if (S.tab === 'caja') cargarResumen().then(render);
+      if (S.tab === 'caja') cargarCaja().then(render);
     });
     var v = $('#vista');
     v.addEventListener('click', function (e) {
@@ -616,6 +781,13 @@
       else if (a === 'guardar-gasto') guardarGasto();
       else if (a === 'anular-gasto') anularGasto(id);
       else if (a === 'guardar-cuadre') guardarCuadre();
+      else if (a === 'caja-modo') {
+        S.cajaModo = val;
+        if (val === 'rango' && !S.cajaDesde) { S.cajaHasta = hoyPanel(); S.cajaDesde = sumarDias(S.cajaHasta, -6); }
+        if (val === 'mes' && !S.cajaMes) S.cajaMes = hoyPanel().slice(0, 7);
+        render();
+      }
+      else if (a === 'caja-dia') { S.cajaDia = val; S.cajaModo = 'dia'; window.scrollTo(0, 0); render(); }
       else if (a === 'anular-mov') anularMov(id);
       else if (a === 'gasto-medio') { S.gastoMedio = val; render(); }
       else if (a === 'lote-abrir') { S.lote = { modo: val, sub: S.invSub === 'INSUMO' ? 'INSUMO' : 'PRODUCTO', valores: {}, nota: '' }; window.scrollTo(0, 0); render(); }
@@ -640,10 +812,14 @@
       else if (t.id === 'inv-gasto-valor') { S.gastoValor = t.value; S.gastoValorTocado = true; }
       else if (t.id === 'inv-cant' && aplicaGastoCompra() && S.gastoCompra && !S.gastoValorTocado) { var gv = $('#inv-gasto-valor'); if (gv) { gv.value = sugeridoGasto(); S.gastoValor = gv.value; } }
       else if (t.id === 'cj-base' || t.id === 'cj-contado') {
-        if (t.id === 'cj-base') S.base[S.turno] = Number(t.value) || 0; else S.contado[S.turno] = t.value === '' ? null : Number(t.value);
-        var c = cuadreActual(S.est);
-        $('#cj-esp').textContent = plata(c.esperado);
-        $('#cj-res').outerHTML = resultadoHtml(c.dif);
+        var Pd = periodoCaja(), kd = Pd.desde + '|' + S.turno;
+        if (t.id === 'cj-base') S.base[kd] = Number(t.value) || 0; else S.contado[kd] = t.value === '' ? null : Number(t.value);
+        var xd = diaCaja(Pd.desde), od = vacioT(); if (xd) agregarT(od, xd[S.turno]);
+        var bd = S.base[kd] != null ? S.base[kd] : (xd && xd.cuadres && xd.cuadres[S.turno] ? xd.cuadres[S.turno].base : 100000);
+        var cd = S.contado[kd];
+        var espd = bd + od.medios['Efectivo'] - od.gastosEfectivo;
+        $('#cj-esp').textContent = plata(espd);
+        $('#cj-res').outerHTML = resultadoHtml(cd == null || cd === '' ? null : Number(cd) - espd);
       }
     });
     v.addEventListener('change', function (e) {
@@ -652,10 +828,21 @@
       else if (t.id === 'inv-gasto') { S.gastoCompra = t.checked; S.gastoValorTocado = false; S.gastoValor = ''; render(); }
       else if (t.id === 'p-cat') { leerEditor(); render(); }
       else if (t.id === 'f-camara' || t.id === 'f-galeria') ponerFoto(t.files && t.files[0]);
+      else if (t.id === 'caja-desde' || t.id === 'caja-hasta') {
+        if (!t.value) return;
+        var hoy0 = hoyPanel();
+        var de0 = S.cajaModo === 'dia' ? (S.cajaDia || hoy0) : (S.cajaDesde || sumarDias(hoy0, -6));
+        var ha0 = S.cajaModo === 'dia' ? de0 : (S.cajaHasta || hoy0);
+        if (t.id === 'caja-desde') de0 = t.value; else ha0 = t.value;
+        if (de0 > hoy0) de0 = hoy0; if (ha0 > hoy0) ha0 = hoy0;
+        S.cajaDesde = de0; S.cajaHasta = ha0; S.cajaModo = 'rango'; render();
+      }
+      else if (t.id === 'caja-fecha') { if (!t.value) return; S.cajaDia = t.value > hoyPanel() ? hoyPanel() : t.value; S.cajaModo = 'dia'; render(); }
+      else if (t.id === 'caja-mes') { S.cajaMes = t.value; S.cajaModo = 'mes'; render(); }
     });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
     if (S.pin && apiLista()) {
-      S.est = leerLocal(CLAVE_EST); S.res = leerLocal(CLAVE_RES);
+      S.est = leerLocal(CLAVE_EST); S.res = leerLocal(CLAVE_RES); S.caja = leerLocal(CLAVE_CAJA);
       mostrarApp(); cargar();
     }
   }
